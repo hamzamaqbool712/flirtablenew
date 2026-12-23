@@ -1,0 +1,1 @@
+<div class="steps">@foreach(['Write','Review','Submit'] as $label)<span @class(['current'=>$step>=$loop->iteration])><b>{{ $step>$loop->iteration?'✓':$loop->iteration }}</b> {{ $label }}</span>@if(!$loop->last)<hr>@endif @endforeach</div>

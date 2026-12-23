@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /preview/
+Disallow: /settings
+Disallow: /profile
+Disallow: /submissions
+Disallow: /review-story
+Disallow: /submitted

@@ -1,0 +1,1 @@
+<form method="post" action="/settings/anonymous" class="grow">@csrf<label class="row">Post anonymously <input class="switch" type="checkbox" name="anonymous" data-auto @checked($profile->anonymous)></label></form>

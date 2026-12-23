@@ -1,0 +1,2 @@
+<div class="stack my-4"><label class="row"><span>Post anonymously<small class="block font-normal">Hide your identity and publish without a name.</small></span><input type="checkbox" class="switch" name="anonymous" @checked(old('anonymous',$story->anonymous??$profile?->anonymous??true))></label>
+<label>Display name (optional)<input name="alias" value="{{ old('alias',$story->alias) }}" placeholder="Choose a display name…"></label></div>
