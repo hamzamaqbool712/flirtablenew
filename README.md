@@ -56,3 +56,75 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Hostinger GitHub deployment
+
+This repository is a Laravel 13 application with a Vite-built frontend. Apache/PHP serves Laravel through `public/index.php`; it is not a standalone Node.js app. In Hostinger Git integration, connect `hamzamaqbool712/flirtablenew`, select branch `main`, source directory `./`, and deployment root `public_html`.
+
+### Exact Hostinger configuration
+
+- Framework/runtime: Laravel 13, PHP 8.4+, Composer 2, Apache with `mod_rewrite`.
+- Document root: the Laravel `public` directory. If the plan cannot set it, keep `public_html` and use the rewrite below.
+- Build command: `composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build`.
+- Frontend output directory: `public/build`.
+- Start command: none; Apache/PHP serves the application.
+- Release commands: `php artisan migrate --force`, `php artisan storage:link`, `php artisan optimize`.
+
+When `public_html` is the document root, create `public_html/.htaccess`:
+
+```apache
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+```
+
+### Production `.env`
+
+Create this in Hostinger; never commit it. Replace every placeholder with the real production value:
+
+```dotenv
+APP_NAME=VibeStories
+APP_ENV=production
+APP_KEY=base64:GENERATE_WITH_php_artisan_key_generate_show
+APP_DEBUG=false
+APP_URL=https://your-domain.example
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_LEVEL=warning
+DB_CONNECTION=mysql
+DB_HOST=HOSTINGER_MYSQL_HOST
+DB_PORT=3306
+DB_DATABASE=HOSTINGER_DATABASE
+DB_USERNAME=HOSTINGER_DATABASE_USER
+DB_PASSWORD=HOSTINGER_DATABASE_PASSWORD
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=true
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+FILESYSTEM_DISK=local
+MAIL_MAILER=smtp
+MAIL_HOST=SMTP_HOST
+MAIL_PORT=587
+MAIL_USERNAME=SMTP_USERNAME
+MAIL_PASSWORD=SMTP_PASSWORD
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=no-reply@your-domain.example
+MAIL_FROM_NAME="${APP_NAME}"
+VITE_APP_NAME="${APP_NAME}"
+```
+
+Keep `APP_KEY`, database, SMTP, Stripe, and social-link values private. `AWS_*` variables are only needed if storage is moved to S3-compatible object storage.
+
+### Deployment steps
+
+1. Create the Hostinger MySQL database and user.
+2. In **Websites → Manage → Advanced → Git**, connect GitHub and deploy `hamzamaqbool712/flirtablenew`, branch `main`, source `./`, root `public_html`.
+3. Select PHP 8.4+ and enable `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom`, `ctype`, `json`, `tokenizer`, `xml`, and `curl`.
+4. Add the production `.env` values, then run `composer install --no-dev --prefer-dist --optimize-autoloader`, `npm ci`, and `npm run build` over SSH if the Git deployment does not run build hooks.
+5. Run `php artisan migrate --force`, `php artisan storage:link`, and `php artisan optimize`.
+6. Import `database/vibestories.sql` only when restoring the supplied database snapshot. For a new database, use `php artisan migrate --force` followed by `php artisan db:seed --force`; do not do both against the same populated database.
+7. Make `storage` and `bootstrap/cache` writable, then verify `/up` and the home page.
+
+There is no separate API server or `routes/api.php` contract in this repository. The production backend/API base URL is the same origin: `https://your-domain.example`; Laravel routes in `routes/web.php` handle the application requests.
